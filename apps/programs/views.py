@@ -123,3 +123,15 @@ class ImpactReportView(LoginRequiredMixin, View):
         program = get_object_or_404(Program, pk=pk)
         report = generate_impact_report(program)
         return render_impact(request, self.template_name, {"report": report})
+
+
+class ComplianceReportView(LoginRequiredMixin, View):
+    template_name = "programs/compliance_report.html"
+
+    def get(self, request, pk):
+        from django.shortcuts import get_object_or_404
+        from .models import Program
+        from apps.audit.compliance import generate_dpa_compliance_report
+        program = get_object_or_404(Program, pk=pk)
+        report = generate_dpa_compliance_report(program)
+        return render_impact(request, self.template_name, {"report": report})

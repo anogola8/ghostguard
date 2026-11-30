@@ -389,3 +389,19 @@ class AttackLogView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
         ctx["top_ips"] = last_24h.exclude(ip_address__isnull=True).values("ip_address").annotate(count=Count("id")).order_by("-count")[:5]
 
         return ctx
+
+
+class CrossProgramView(LoginRequiredMixin, UserPassesTestMixin, TemplateView):
+    template_name = "dashboard/cross_program.html"
+
+    def test_func(self):
+        return self.request.user.role in ["SYSTEM_ADMIN", "PROGRAM_MANAGER"]
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        from apps.detection.cross_program import find_cross_program_matches, cross_program_risk_score
+        matches = find_cross_program_matches()
+        risk = cross_program_risk_score()
+        ctx["matches"] = matches
+        ctx["risk"] = risk
+        return ctx

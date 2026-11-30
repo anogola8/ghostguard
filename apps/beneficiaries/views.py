@@ -223,11 +223,15 @@ class BeneficiaryPortalView(BaseView):
                 payouts = Payout.objects.filter(beneficiary=b).order_by("-paid_at")
                 total = payouts.aggregate(Sum("amount"))["amount__sum"] or 0
 
+                from .lifecycle import get_beneficiary_lifecycle
+                lifecycle = get_beneficiary_lifecycle(b)
+                
                 return render_portal(request, "beneficiaries/portal_dashboard.html", {
                     "verified": True,
                     "beneficiary": b,
                     "payouts": payouts[:20],
                     "total_paid": total,
+                    "lifecycle": lifecycle,
                 })
             else:
                 return render_portal(request, self.template_name, {

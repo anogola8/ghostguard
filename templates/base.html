@@ -117,14 +117,17 @@
       
       <div class="nav-links" style="flex-wrap: nowrap; gap: 8px;">
         {% if user.is_authenticated %}
+          <a href="{% url 'billing:product' %}">Product</a>
           <a href="{% url 'dashboard:index' %}">Dashboard</a>
           
           {% if user.role != 'DONOR_AUDITOR' %}
             <a href="{% url 'beneficiaries:register' %}">Register</a>
+          <a href="{% url 'beneficiaries:portal' %}" style="color: var(--accent);">Portal</a>
           {% endif %}
           
           {% if user.role == 'SYSTEM_ADMIN' or user.role == 'PROGRAM_MANAGER' %}
             <a href="{% url 'dashboard:flag_queue' %}">Review Queue</a>
+          <a href="{% url 'dashboard:cross_program' %}">Cross-Program</a>
             <a href="{% url 'dashboard:disputes' %}">Disputes</a>
             <a href="{% url 'programs:round_list' %}">Rounds</a>
           {% endif %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Compliance Report - {{ report.program.name }}{% endblock %}
+{% block content %}
+
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="text-align: center; margin-bottom: 32px;">
+    <div style="font-size: 3rem; margin-bottom: 16px;">⚖️</div>
+    <h1>Kenya DPA 2019 Compliance Report</h1>
+    <p class="muted">{{ report.program.name }} · Generated {{ report.generated_at|date:"F d, Y" }}</p>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px; background: {% if report.compliance_score == '8/8' %}linear-gradient(135deg, rgba(16,185,129,0.15), rgba(99,102,241,0.1)){% else %}linear-gradient(135deg, rgba(245,158,11,0.15), rgba(239,68,68,0.1)){% endif %};">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <div class="stat-label">Overall Compliance</div>
+        <div style="font-size: 3rem; font-weight: 800; color: {% if report.compliance_score == '8/8' %}var(--success){% else %}var(--warning){% endif %};">
+          {{ report.compliance_score }}
+        </div>
+      </div>
+      <div style="text-align: right;">
+        <div class="stat-label">Chain Status</div>
+        <div style="font-size: 1.4rem; font-weight: 700; color: {% if report.chain_status == 'INTACT' %}var(--success){% else %}var(--danger){% endif %};">
+          {% if report.chain_status == 'INTACT' %}✓ INTACT{% else %}✗ BROKEN{% endif %}
+        </div>
+        <div class="muted" style="font-size: 0.8rem;">{{ report.entries_verified }} entries verified</div>
+      </div>
+    </div>
+  </div>
+
+  <h2 style="margin-top: 32px;">The 8 Data Protection Principles</h2>
+  {% for p in report.principles %}
+    <div class="card" style="margin-bottom: 12px; border-left: 4px solid {% if p.status == 'COMPLIANT' %}var(--success){% elif p.status == 'PARTIAL' %}var(--warning){% else %}var(--danger){% endif %};">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div style="flex: 1;">
+          <h3 style="margin: 0 0 8px 0; font-size: 1rem;">{{ forloop.counter }}. {{ p.name }}</h3>
+          <p class="muted" style="margin: 0; font-size: 0.9rem;">{{ p.evidence }}</p>
+        </div>
+        <span class="pill" style="background: {% if p.status == 'COMPLIANT' %}rgba(16,185,129,0.15){% elif p.status == 'PARTIAL' %}rgba(245,158,11,0.15){% else %}rgba(239,68,68,0.15){% endif %}; color: {% if p.status == 'COMPLIANT' %}#34d399{% elif p.status == 'PARTIAL' %}#fbbf24{% else %}#f87171{% endif %}; margin-left: 16px;">
+          {{ p.status }}
+        </span>
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="card" style="margin-top: 32px; background: rgba(0,0,0,0.2);">
+    <p class="muted" style="font-size: 0.85rem; margin: 0;">
+      <strong>Compliance methodology:</strong> This report is generated automatically from the audit chain. Every claim is backed by cryptographic evidence.
+      Chain length at report time: {{ report.audit_trail_length }} entries.
+      The Merkle hash of the chain can be verified independently via the <a href="{% url 'audit:integrity' %}" style="color: var(--accent);">audit chain</a> page.
+    </p>
+  </div>
+
+  <div style="text-align: center; margin-top: 32px;">
+    <a href="{% url 'programs:round_list' %}" class="btn-secondary" style="padding: 12px 24px; text-decoration: none;">← Back to Programs</a>
+  </div>
+</div>
+
+{% endblock %}

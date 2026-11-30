@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Cross-Program Detection{% endblock %}
+{% block content %}
+
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px;">
+  <div>
+    <h1>🔍 Cross-Program Duplicate Detection</h1>
+    <p class="muted">Finds people registered in multiple programs — the classic multi-program fraud pattern.</p>
+  </div>
+  <a href="{% url 'dashboard:index' %}" class="btn-secondary" style="padding: 8px 16px; text-decoration: none;">← Dashboard</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Total Cross-Program Matches</div>
+    <div class="stat-value {% if risk.total_matches > 0 %}danger{% else %}success{% endif %}" data-counter="{{ risk.total_matches }}">
+      {{ risk.total_matches }}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Risk Score</div>
+    <div class="stat-value {% if risk.score > 50 %}danger{% elif risk.score > 20 %}warning{% else %}success{% endif %}">
+      {{ risk.score }}/100
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 24px;">
+  <h2 style="margin-top: 0;">Detected Cross-Program Records</h2>
+  <p class="muted" style="font-size: 0.85rem; margin-bottom: 16px;">
+    Each row shows a person registered in multiple programs under the same phone or ID.
+  </p>
+
+  {% for match in matches %}
+    <div class="card" style="margin-bottom: 16px; border-left: 4px solid var(--danger);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div style="flex: 1;">
+          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px;">
+            <span class="pill pill-flagged">{{ match.type }} MATCH</span>
+            <span class="mono" style="font-size: 0.85rem; color: var(--danger);">{{ match.value }}</span>
+            <span class="muted" style="font-size: 0.8rem;">{{ match.program_count }} programs</span>
+          </div>
+
+          {% for b in match.beneficiaries %}
+            <div style="display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--card-border);">
+              <div>
+                <strong>{{ b.full_name }}</strong>
+                <span class="muted" style="font-size: 0.85rem; margin-left: 8px;">{{ b.phone }}</span>
+              </div>
+              <div class="muted" style="font-size: 0.85rem;">{{ b.program.name }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="card" style="text-align: center; padding: 40px;">
+      <div style="font-size: 3rem; margin-bottom: 12px;">✓</div>
+      <h3 style="color: var(--success);">No Cross-Program Fraud Detected</h3>
+      <p class="muted">All beneficiaries are unique across programs.</p>
+    </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

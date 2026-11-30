@@ -58,6 +58,32 @@
     {% endif %}
   </div>
 
+  
+  <div class="card" style="margin-top: 24px;">
+    <h2 style="margin-top: 0;">📈 Your Journey</h2>
+    <div style="position: relative; padding-left: 32px; border-left: 2px solid var(--card-border); margin-top: 24px;">
+      {% for stage in lifecycle.stages %}
+        <div style="position: relative; padding-bottom: 24px;">
+          <div style="position: absolute; left: -40px; background: var(--bg-1); border: 2px solid {% if stage.status == 'COMPLETED' %}var(--success){% elif stage.status == 'PENDING' %}var(--text-3){% elif stage.status == 'FLAGGED' %}var(--danger){% else %}var(--accent){% endif %}; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem;">
+            {{ stage.icon }}
+          </div>
+          <div style="margin-left: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="font-weight: 600; color: var(--text-1);">{{ stage.label }}</div>
+              <span class="pill" style="font-size: 0.7rem; background: {% if stage.status == 'COMPLETED' %}rgba(16,185,129,0.15){% elif stage.status == 'PENDING' %}rgba(161,161,170,0.15){% else %}rgba(99,102,241,0.15){% endif %}; color: {% if stage.status == 'COMPLETED' %}#34d399{% elif stage.status == 'PENDING' %}#a1a1aa{% else %}#a5a8ff{% endif %};">
+                {{ stage.status }}
+              </span>
+            </div>
+            <div class="muted" style="font-size: 0.85rem; margin-top: 4px;">{{ stage.detail }}</div>
+            {% if stage.date %}
+              <div class="mono" style="font-size: 0.7rem; color: var(--text-3); margin-top: 4px;">{{ stage.date|date:"Y-m-d H:i" }}</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
   <p style="text-align: center; margin-top: 24px;">
     <a href="{% url 'beneficiaries:portal' %}" class="muted" style="text-decoration: none;">← Log Out</a>
   </p>
