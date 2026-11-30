@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My Records - Beneficiary Portal{% endblock %}
+{% block content %}
+
+<div style="max-width: 600px; margin: 40px auto;">
+  <div style="text-align: center; margin-bottom: 24px;">
+    <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); padding: 6px 16px; border-radius: 999px;">
+      <span style="color: var(--success); font-weight: 700; font-size: 0.85rem;">✓ VERIFIED ACCESS</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <div style="font-size: 0.75rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;">Your Name</div>
+        <div style="font-size: 1.4rem; font-weight: 700; margin-top: 4px;">{{ beneficiary.full_name }}</div>
+        <div class="muted" style="font-size: 0.85rem; margin-top: 4px;">{{ beneficiary.public_id }}</div>
+      </div>
+      <div class="pill pill-active">ACTIVE</div>
+    </div>
+    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--card-border);">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+        <span class="muted">Program</span>
+        <strong>{{ beneficiary.program.name }}</strong>
+      </div>
+      <div style="display: flex; justify-content: space-between;">
+        <span class="muted">Village</span>
+        <strong>{{ beneficiary.village|default:"—" }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="text-align: center; margin-bottom: 24px;">
+    <div class="stat-label">Total You've Received</div>
+    <div style="font-size: 2.5rem; font-weight: 800; color: var(--success); margin-top: 8px;">
+      KSh {{ total_paid|floatformat:2 }}
+    </div>
+    <div class="muted" style="margin-top: 4px;">Across {{ payouts|length }} payment{{ payouts|length|pluralize }}</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top: 0;">Payment History</h2>
+    {% if payouts %}
+      <table>
+        <thead><tr><th>Date</th><th>Amount</th><th>Receipt</th></tr></thead>
+        <tbody>
+          {% for p in payouts %}
+            <tr>
+              <td class="muted" style="font-size: 0.85rem;">{{ p.paid_at|date:"Y-m-d" }}</td>
+              <td class="mono" style="color: var(--success); font-weight: 600;">KSh {{ p.amount|floatformat:2 }}</td>
+              <td><a href="{% url 'beneficiaries:payout_receipt' p.id %}" style="color: var(--accent); font-size: 0.85rem;">View Receipt →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No payments received yet.</p>
+    {% endif %}
+  </div>
+
+  <p style="text-align: center; margin-top: 24px;">
+    <a href="{% url 'beneficiaries:portal' %}" class="muted" style="text-decoration: none;">← Log Out</a>
+  </p>
+</div>
+
+{% endblock %}

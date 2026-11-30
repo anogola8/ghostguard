@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Impact Report - {{ report.program.name }}{% endblock %}
+{% block content %}
+
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 32px;">
+    <div>
+      <a href="{% url 'programs:round_list' %}" class="muted" style="text-decoration: none; font-size: 0.9rem;">← Back to Programs</a>
+      <h1 style="margin: 8px 0;">{{ report.program.name }}</h1>
+      <p class="muted">Impact Report · Generated {{ report.generated_at|date:"F d, Y" }}</p>
+    </div>
+    <div style="text-align: right;">
+      <div style="display: inline-flex; align-items: center; gap: 6px; background: {% if report.chain_status == 'INTACT' %}rgba(16,185,129,0.15){% else %}rgba(239,68,68,0.15){% endif %}; padding: 8px 16px; border-radius: 999px; border: 1px solid {% if report.chain_status == 'INTACT' %}var(--success){% else %}var(--danger){% endif %};">
+        <span style="font-size: 0.85rem; font-weight: 700; color: {% if report.chain_status == 'INTACT' %}#34d399{% else %}#fca5a5{% endif %};">
+          {% if report.chain_status == 'INTACT' %}✓ CHAIN VERIFIED{% else %}✗ CHAIN BROKEN{% endif %}
+        </span>
+      </div>
+      <div class="mono muted" style="font-size: 0.7rem; margin-top: 8px;">{{ report.entries_verified }} entries verified</div>
+    </div>
+  </div>
+
+  <!-- KEY METRICS -->
+  <div class="stat-grid" style="margin-bottom: 32px;">
+    <div class="stat-card">
+      <div class="stat-label">Beneficiaries Reached</div>
+      <div class="stat-value success">{{ report.unique_paid }}</div>
+      <div class="muted" style="font-size: 0.8rem; margin-top: 4px;">of {{ report.total_beneficiaries }} registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Disbursed</div>
+      <div class="stat-value">KSh {{ report.total_paid|floatformat:"2g" }}</div>
+      <div class="muted" style="font-size: 0.8rem; margin-top: 4px;">across {{ report.payout_count }} payments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Cost per Beneficiary</div>
+      <div class="stat-value">KSh {{ report.cost_per_beneficiary|floatformat:"2g" }}</div>
+      <div class="muted" style="font-size: 0.8rem; margin-top: 4px;">average across all payouts</div>
+    </div>
+  </div>
+
+  <!-- SECONDARY METRICS -->
+  <div class="card" style="margin-bottom: 24px;">
+    <h2 style="margin-top: 0;">Program Summary</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px;">
+      <div>
+        <div class="stat-label">Donor</div>
+        <div style="font-weight: 600;">{{ report.program.donor }}</div>
+      </div>
+      <div>
+        <div class="stat-label">Period</div>
+        <div style="font-weight: 600;">{{ report.program.start_date|date:"Y-m-d" }} → {{ report.program.end_date|date:"Y-m-d" }}</div>
+      </div>
+      <div>
+        <div class="stat-label">Rounds Complete</div>
+        <div style="font-weight: 600;">{{ report.rounds_locked }} of {{ report.rounds_total }}</div>
+      </div>
+      <div>
+        <div class="stat-label">Flagged Records</div>
+        <div style="font-weight: 600; color: {% if report.flagged > 0 %}var(--danger){% else %}var(--success){% endif %};">
+          {{ report.flagged }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTEGRITY PROOF -->
+  <div class="card" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(16,185,129,0.05));">
+    <h2 style="margin-top: 0;">🔒 Cryptographic Proof</h2>
+    <p class="muted" style="font-size: 0.9rem;">
+      This report is signed with a Merkle hash of the entire audit chain. Any donor can independently verify it wasn't altered after generation.
+    </p>
+    <div style="margin-top: 16px; padding: 16px; background: rgba(0,0,0,0.3); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; word-break: break-all;">
+      <div class="muted" style="font-size: 0.7rem; margin-bottom: 6px;">REPORT HASH (SHA-256)</div>
+      {{ report.report_hash }}
+    </div>
+  </div>
+
+  <!-- ACTION -->
+  <div style="text-align: center; padding: 32px 0;">
+    <a href="{% url 'programs:round_list' %}" class="btn-secondary" style="padding: 12px 24px; text-decoration: none; margin-right: 12px;">
+      ← Back to Programs
+    </a>
+    <a href="{% url 'dashboard:download_pdf' %}" class="btn" style="padding: 12px 24px; text-decoration: none;">
+      📄 Download PDF Report
+    </a>
+  </div>
+</div>
+
+{% endblock %}

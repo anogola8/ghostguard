@@ -45,12 +45,21 @@ class Beneficiary(models.Model):
     id_reference_salt = models.CharField(max_length=64, blank=True)
     photo_hash = models.CharField(max_length=64, blank=True)
     public_id = models.CharField(max_length=20, unique=True, blank=True, null=True)
+    portal_pin = models.CharField(max_length=6, blank=True, help_text="6-digit PIN for beneficiary portal")
     village = models.CharField(max_length=100, blank=True)
     device_id = models.CharField(max_length=255, blank=True)
     detection_flags = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     registered_by = models.ForeignKey("accounts.User", on_delete=models.SET_NULL, null=True, blank=True)
     registered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["status", "program"]),
+            models.Index(fields=["phone"]),
+            models.Index(fields=["registered_at"]),
+            models.Index(fields=["public_id"]),
+        ]
 
     def set_id_reference(self, raw_id: str) -> None:
         self.id_reference_hash, self.id_reference_salt = hash_id_reference(raw_id)

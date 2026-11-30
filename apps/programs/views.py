@@ -105,3 +105,21 @@ class ProcessPayoutsView(LoginRequiredMixin, View):
             f"Autonomous Payout Complete: Disbursed KSh {result['total_amount']:,.0f} to {result['success']} beneficiaries.",
         )
         return redirect("programs:round_detail", pk=pk)
+
+
+# ============================================================
+# IMPACT REPORT VIEWS
+# ============================================================
+from django.shortcuts import render as render_impact
+from .services import generate_impact_report
+from .models import Program
+
+
+class ImpactReportView(LoginRequiredMixin, View):
+    template_name = "programs/impact_report.html"
+
+    def get(self, request, pk):
+        from django.shortcuts import get_object_or_404
+        program = get_object_or_404(Program, pk=pk)
+        report = generate_impact_report(program)
+        return render_impact(request, self.template_name, {"report": report})

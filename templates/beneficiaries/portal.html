@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Beneficiary Portal{% endblock %}
+{% block content %}
+
+<div style="max-width: 480px; margin: 60px auto;">
+  <div style="text-align: center; margin-bottom: 32px;">
+    <div style="font-size: 3rem; margin-bottom: 16px;">👤</div>
+    <h1 style="margin-bottom: 8px;">Beneficiary Portal</h1>
+    <p class="muted">Check your payment history using the ID from your card.</p>
+  </div>
+
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {% if error %}
+        <div style="color: var(--danger); font-size: 0.85rem; padding: 12px; background: rgba(239,68,68,0.1); border-radius: 8px; margin-bottom: 16px;">
+          {{ error }}
+        </div>
+      {% endif %}
+
+      <div style="margin-bottom: 16px;">
+        <label for="public_id">Your Beneficiary ID</label>
+        <input type="text" name="public_id" id="public_id" placeholder="GG-26-XXXXXXXX" required style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); border-radius: 8px; color: white; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; letter-spacing: 0.05em; text-transform: uppercase;">
+        <div class="muted" style="font-size: 0.75rem; margin-top: 4px;">This is on your digital ID card</div>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <label for="pin">6-Digit PIN</label>
+        <input type="password" name="pin" id="pin" placeholder="••••••" required maxlength="6" pattern="[0-9]{6}" style="width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid var(--card-border); border-radius: 8px; color: white; font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; letter-spacing: 0.3em; text-align: center;">
+        <div class="muted" style="font-size: 0.75rem; margin-top: 4px;">First-time users: choose your own 6-digit PIN</div>
+      </div>
+
+      <button type="submit" style="width: 100%; padding: 14px; font-size: 1rem;">Access My Records</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

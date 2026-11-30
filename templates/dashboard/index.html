@@ -22,10 +22,19 @@
 <div class="card" style="margin-top:24px">
   <h2 style="margin-top:0">Programs</h2>
   <table>
-    <thead><tr><th>Program</th><th>Beneficiaries</th><th>Total Paid</th></tr></thead>
+    <thead><tr><th>Program</th><th>Beneficiaries</th><th>Risk Score</th><th>Total Paid</th></tr></thead>
     <tbody>
       {% for p in programs %}
-        <tr><td>{{ p.name }}</td><td>{{ p.beneficiary_count }}</td><td class="mono">KSh {{ p.total_paid|default:"0"|floatformat:"2g" }}</td></tr>
+        <tr><td>{{ p.name }}</td><td>{{ p.beneficiary_count }}</td><td>
+          {% if p.risk.score > 60 %}
+            <span class="pill pill-flagged">{{ p.risk.score }}/100</span>
+          {% elif p.risk.score > 30 %}
+            <span class="pill pill-approved">{{ p.risk.score }}/100</span>
+          {% else %}
+            <span class="pill pill-active">{{ p.risk.score }}/100</span>
+          {% endif %}
+        </td>
+        <td class="mono">KSh {{ p.total_paid|default:"0"|floatformat:"2g" }}</td></tr>
       {% empty %}
         <tr><td colspan="3" class="muted">No programs yet.</td></tr>
       {% endfor %}

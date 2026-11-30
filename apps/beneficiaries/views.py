@@ -88,6 +88,10 @@ class PublicBeneficiaryCardView(DetailView):
             ctx["qr_data_url"] = None
             ctx["qr_error"] = str(e)
 
+        # Build forensic timeline
+        from apps.audit.timeline import build_beneficiary_timeline
+        ctx["timeline"] = build_beneficiary_timeline(b)
+        
         return ctx
 
 
@@ -167,7 +171,7 @@ class BulkUploadView(LoginRequiredMixin, View):
                 import secrets
                 import datetime
                 year = datetime.datetime.now().strftime("%y")
-                b.public_id = f"GG-{year}-{secrets.token_hex(2).upper()}"
+                b.public_id = f"GG-{year}-{secrets.token_hex(4).upper()}"
                 
                 b.save()
                 success_count += 1
@@ -178,3 +182,61 @@ class BulkUploadView(LoginRequiredMixin, View):
         except Exception as e:
             messages.error(request, f"Error processing CSV: {str(e)}")
             return redirect("beneficiaries:bulk_upload")
+
+
+# ============================================================
+# BENEFICIARY SELF-SERVICE PORTAL
+# ============================================================
+from django.views import View as BaseView
+from django.shortcuts import render as render_portal
+
+
+class BeneficiaryPortalView(BaseView):
+    """Beneficiary enters public_id + PIN to see their own records."""
+    template_name = "beneficiaries/portal.html"
+
+    def get(self, request):
+        return render_portal(request, self.template_name, {"verified": False})
+
+    def post(self, request):
+        public_id = request.POST.get("public_id", "").strip().upper()
+        pin = request.POST.get("pin", "").strip()
+
+        try:
+            from .models import Beneficiary
+            b = Beneficiary.objects.get(public_id=public_id)
+
+            # If no PIN is set, allow first-time access and set the PIN
+            if not b.portal_pin:
+                if len(pin) != 6 or not pin.isdigit():
+                    return render_portal(request, self.template_name, {
+                        "verified": False,
+                        "error": "PIN must be exactly 6 digits. Please try again.",
+                    })
+                b.portal_pin = pin
+                b.save()
+
+            if b.portal_pin == pin:
+                # Success - show the portal
+                from apps.programs.models import Payout
+                from django.db.models import Sum
+                payouts = Payout.objects.filter(beneficiary=b).order_by("-paid_at")
+                total = payouts.aggregate(Sum("amount"))["amount__sum"] or 0
+
+                return render_portal(request, "beneficiaries/portal_dashboard.html", {
+                    "verified": True,
+                    "beneficiary": b,
+                    "payouts": payouts[:20],
+                    "total_paid": total,
+                })
+            else:
+                return render_portal(request, self.template_name, {
+                    "verified": False,
+                    "error": "Invalid PIN. Please try again.",
+                })
+
+        except Beneficiary.DoesNotExist:
+            return render_portal(request, self.template_name, {
+                "verified": False,
+                "error": "No beneficiary found with that ID. Please check your card.",
+            })

@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.utils import timezone
 
 from apps.programs.models import Program, DisbursementRound, Payout
+from apps.detection.predictive import score_program_risk, score_village_risk
 from apps.beneficiaries.models import Beneficiary
 from apps.audit.models import AuditEntry, EventType
 from apps.audit.services import verify_integrity, append
@@ -30,6 +31,8 @@ class DonorDashboardView(LoginRequiredMixin, TemplateView):
         for p in programs:
             p.beneficiary_count = p.b_count
             p.total_paid = p.p_paid
+        for p in programs:
+            p.risk = score_program_risk(p)
         ctx["programs"] = programs
         ctx["total_beneficiaries"] = total
         ctx["flagged_beneficiaries"] = flagged
@@ -51,6 +54,7 @@ class FlagQueueView(LoginRequiredMixin, UserPassesTestMixin, ListView):
     model = Beneficiary
     template_name = "dashboard/flag_queue.html"
     context_object_name = "flagged"
+    paginate_by = 20
 
     def test_func(self):
         return self.request.user.role in ["PROGRAM_MANAGER", "SYSTEM_ADMIN"]
@@ -242,6 +246,8 @@ class PublicTransparencyView(TemplateView):
         for p in programs:
             p.beneficiary_count = p.b_count
             p.total_paid = p.p_paid
+        for p in programs:
+            p.risk = score_program_risk(p)
         ctx["programs"] = programs
         ctx["ledger_entries"] = ledger_entries
         ctx["verify_result"] = verify_integrity()
@@ -253,6 +259,7 @@ class DisputeQueueView(LoginRequiredMixin, ListView):
     model = __import__("apps.beneficiaries.models", fromlist=["Dispute"]).Dispute
     template_name = "dashboard/disputes.html"
     context_object_name = "disputes"
+    paginate_by = 20
 
     def get_queryset(self):
         from apps.beneficiaries.models import Dispute
