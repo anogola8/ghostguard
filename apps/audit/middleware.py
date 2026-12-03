@@ -42,3 +42,22 @@ class SecurityHeadersMiddleware:
         response["Referrer-Policy"] = "same-origin"
 
         return response
+
+
+
+class CacheControlMiddleware:
+    """Adds Cache-Control headers to speed up repeat page loads."""
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        
+        # Static assets: cache for 1 year
+        if request.path.startswith("/static/"):
+            response["Cache-Control"] = "public, max-age=31536000, immutable"
+        # Dynamic pages: cache for 60 seconds, but revalidate
+        elif response.status_code == 200 and not request.path.startswith("/admin/"):
+            response["Cache-Control"] = "private, max-age=60"
+        
+        return response

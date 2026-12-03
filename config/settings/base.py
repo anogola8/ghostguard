@@ -47,6 +47,8 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # --- Middleware -----------------------------------------------------------
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.gzip.GZipMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -54,6 +56,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.audit.middleware.SecurityHeadersMiddleware",
+    "apps.audit.middleware.CacheControlMiddleware",
     "apps.accounts.middleware.SessionSecurityMiddleware",
 ]
 
@@ -223,3 +226,22 @@ DEFAULT_FROM_EMAIL = "GhostGuard Security <noreply@ghostguard.local>"
 # EMAIL_USE_TLS = True
 # EMAIL_HOST_USER = "apikey"
 # EMAIL_HOST_PASSWORD = env("EMAIL_API_KEY")
+
+
+# ============================================================
+# STATIC FILES (Browser Caching)
+# ============================================================
+# Cache static files for 1 year in the browser
+STATICFILES_STORAGE = "django.contrib.staticfiles.storage.ManifestStaticFilesStorage"
+
+# Also add caching headers via middleware for non-hashed static files
+CACHE_MIDDLEWARE_SECONDS = 300  # 5 minutes for dynamic pages
+
+
+# ============================================================
+# WHITENOISE (Static file serving without Nginx)
+# ============================================================
+WHITENOISE_USE_FINDERS = True
+WHITENOISE_AUTOREFRESH = True
+WHITENOISE_COMPRESS_OFFLINE = True
+WHITENOISE_MAX_AGE = 31536000
