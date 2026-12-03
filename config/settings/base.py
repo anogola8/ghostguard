@@ -19,7 +19,7 @@ environ.Env.read_env(BASE_DIR / ".env")
 
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
-ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"]) + ["testserver"]
 
 # --- Applications ---------------------------------------------------------
 DJANGO_APPS = [
@@ -169,3 +169,57 @@ LOGOUT_REDIRECT_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 LOGIN_URL = "/accounts/login/"
+
+# ============================================================
+# CACHE CONFIGURATION (Performance)
+# ============================================================
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "ghostguard-cache",
+        "TIMEOUT": 300,  # 5 minutes
+        "OPTIONS": {
+            "MAX_ENTRIES": 1000,
+        },
+    }
+}
+
+# Cache key prefix to avoid collisions
+CACHE_MIDDLEWARE_KEY_PREFIX = "ghostguard"
+CACHE_MIDDLEWARE_SECONDS = 60
+
+# Cache sessions in memory (faster than DB sessions)
+SESSION_ENGINE = "django.contrib.sessions.backends.cache"
+SESSION_CACHE_ALIAS = "default"
+
+# ============================================================
+# SQLITE TUNING (Performance)
+# ============================================================
+if "sqlite" in DATABASES["default"]["ENGINE"]:
+    DATABASES["default"]["OPTIONS"] = {
+        "init_command": (
+            "PRAGMA journal_mode=WAL;"          # Write-Ahead Log (faster reads)
+            "PRAGMA synchronous=NORMAL;"         # Balanced safety/speed
+            "PRAGMA cache_size=10000;"           # 40MB page cache
+            "PRAGMA temp_store=MEMORY;"          # Temp tables in RAM
+            "PRAGMA mmap_size=134217728;"        # 128MB memory-mapped I/O
+        ),
+        "timeout": 20,
+    }
+
+# ============================================================
+# EMAIL CONFIGURATION (Password Reset & Notifications)
+# ============================================================
+# Development: prints emails to console
+# Production: switch to sendgrid, mailgun, or SMTP
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = "GhostGuard Security <noreply@ghostguard.local>"
+
+# For production, replace with:
+# EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# EMAIL_HOST = "smtp.sendgrid.net"
+# EMAIL_PORT = 587
+# EMAIL_USE_TLS = True
+# EMAIL_HOST_USER = "apikey"
+# EMAIL_HOST_PASSWORD = env("EMAIL_API_KEY")

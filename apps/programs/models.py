@@ -35,5 +35,12 @@ class Payout(models.Model):
     paid_at = models.DateTimeField(auto_now_add=True)
     reference = models.CharField(max_length=100, blank=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=["round", "beneficiary"]),
+            models.Index(fields=["paid_at"]),
+            models.Index(fields=["reference"]),
+        ]
+
     def __str__(self):
         return f"Payout {self.amount} to {self.beneficiary}"

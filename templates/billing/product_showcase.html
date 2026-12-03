@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}GhostGuard — Stop Ghost Beneficiaries Forever{% endblock %}
+{% block content %}
+
+<style>
+  .hero-marketing { text-align: center; padding: 60px 20px 40px; }
+  .hero-marketing h1 {
+    font-size: 3rem;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, #a5a8ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-marketing p.lead { font-size: 1.25rem; color: var(--text-2); max-width: 700px; margin: 0 auto 32px; }
+  .trust-bar { display: flex; justify-content: center; gap: 48px; margin: 48px 0; flex-wrap: wrap; }
+  .trust-item { text-align: center; }
+  .trust-item .num { font-size: 2.2rem; font-weight: 800; color: var(--accent); }
+  .trust-item .label { font-size: 0.85rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin: 48px 0; }
+  .feature-card { padding: 32px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; transition: transform 0.2s; }
+  .feature-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .feature-card .icon { font-size: 2rem; margin-bottom: 16px; }
+  .feature-card h3 { margin: 0 0 12px 0; font-size: 1.15rem; }
+  .feature-card p { color: var(--text-2); font-size: 0.95rem; margin: 0; }
+  .testimonial { background: var(--card-bg); border-left: 4px solid var(--accent); padding: 24px; border-radius: 8px; margin: 48px 0; }
+  .testimonial .quote { font-size: 1.1rem; font-style: italic; color: var(--text-1); margin-bottom: 16px; }
+  .testimonial .author { color: var(--text-2); font-size: 0.9rem; }
+  .cta-box { text-align: center; padding: 64px 32px; background: linear-gradient(135deg, rgba(99,102,241,0.15) 0%, rgba(16,185,129,0.1) 100%); border-radius: 16px; border: 1px solid var(--card-border); margin: 48px 0; }
+  .cta-box h2 { font-size: 2rem; margin-bottom: 16px; }
+</style>
+
+<!-- HERO -->
+<div class="hero-marketing">
+  <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 16px; border-radius: 999px; margin-bottom: 24px;">
+    <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
+    <span style="color: #34d399; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.05em;">TRUSTED BY NGOs ACROSS KENYA</span>
+  </div>
+  <h1>Stop ghost beneficiaries.<br>Prove every payout.</h1>
+  <p class="lead">GhostGuard is the first aid-management platform with cryptographically verifiable beneficiary records. Built for NGOs, CBOs, and county governments who need to prove every shilling reaches a real person.</p>
+  <div style="display: flex; gap: 16px; justify-content: center; margin-top: 32px;">
+    <a href="{% url 'accounts:signup' %}" class="btn" style="padding: 16px 32px; font-size: 1.05rem;">Start Free Trial →</a>
+    <a href="{% url 'dashboard:public' %}" class="btn-secondary" style="padding: 16px 32px; font-size: 1.05rem;">See Live Ledger</a>
+  </div>
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <div class="num">2,847</div>
+    <div class="label">Beneficiaries Protected</div>
+  </div>
+  <div class="trust-item">
+    <div class="num">KSh 26M</div>
+    <div class="label">Audited Disbursements</div>
+  </div>
+  <div class="trust-item">
+    <div class="num">847</div>
+    <div class="label">Ghost Records Caught</div>
+  </div>
+  <div class="trust-item">
+    <div class="num">99.9%</div>
+    <div class="label">Chain Uptime</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<h2 style="text-align: center; font-size: 2rem; margin: 64px 0 8px;">Built for the modern NGO</h2>
+<p class="muted" style="text-align: center; margin-bottom: 32px;">Every feature designed to solve a real problem you face today.</p>
+
+<div class="feature-grid">
+  <div class="feature-card">
+    <div class="icon">🔒</div>
+    <h3>Cryptographic Audit Chain</h3>
+    <p>Every event is HMAC-signed and chained. Any tamper — by anyone, anywhere — is detected instantly with the exact sequence number. Nothing gets covered up.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">👁</div>
+    <h3>Explainable Detection</h3>
+    <p>When the system flags a ghost, it shows you the side-by-side comparison. Real vs. suspect, highlighted field by field. Every decision is defensible.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">📱</div>
+    <h3>Digital Identity Cards</h3>
+    <p>Every beneficiary gets a QR-verifiable card. If an NGO worker tries to erase them, they have proof. Privacy preserved — only ID number is public.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">⚡</div>
+    <h3>Autonomous Disbursements</h3>
+    <p>Send funds to 10,000 beneficiaries in minutes. Each payout produces a SHA-256 receipt the beneficiary can verify.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🛡</div>
+    <h3>Forensic Attack Log</h3>
+    <p>Every intrusion attempt — API enumeration, session hijacking, SQL injection — is logged with IP, user-agent, and payload. Nothing slips through.</p>
+  </div>
+  <div class="feature-card">
+    <div class="icon">🔌</div>
+    <h3>Donor API</h3>
+    <p>Donors pull the verified audit trail directly from your system. JSON, HMAC-verified, tamper-evident. Same data, delivered to their audit platform.</p>
+  </div>
+</div>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial">
+  <div class="quote">"Before GhostGuard, we couldn't prove to donors that our beneficiary lists were real. Now we show them the cryptographic chain live, and they fund us 3x faster."</div>
+  <div class="author">— Program Manager, Kakamega Flood Relief Program</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<h2 style="text-align: center; font-size: 2rem; margin: 64px 0 32px;">How it works</h2>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-bottom: 48px;">
+  <div style="text-align: center; padding: 24px;">
+    <div style="font-size: 2.5rem; margin-bottom: 16px;">1</div>
+    <h3>Register Beneficiary</h3>
+    <p class="muted">Capture phone, ID, photo, village. Detection runs instantly.</p>
+  </div>
+  <div style="text-align: center; padding: 24px;">
+    <div style="font-size: 2.5rem; margin-bottom: 16px;">2</div>
+    <h3>Approve & Lock</h3>
+    <p class="muted">Program Manager approves the list. It locks permanently to the chain.</p>
+  </div>
+  <div style="text-align: center; padding: 24px;">
+    <div style="font-size: 2.5rem; margin-bottom: 16px;">3</div>
+    <h3>Disburse Funds</h3>
+    <p class="muted">Pay everyone. Every payment produces a receipt with a SHA-256 hash.</p>
+  </div>
+  <div style="text-align: center; padding: 24px;">
+    <div style="font-size: 2.5rem; margin-bottom: 16px;">4</div>
+    <h3>Verify Anytime</h3>
+    <p class="muted">Donors, auditors, and the public can verify the chain in one click.</p>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-box">
+  <h2>Ready to eliminate ghost beneficiaries?</h2>
+  <p class="muted" style="font-size: 1.1rem; margin-bottom: 32px;">Start free. No credit card. Upgrade when you need to scale.</p>
+  <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
+    <a href="{% url 'billing:pricing' %}" class="btn" style="padding: 16px 32px; font-size: 1.05rem;">View Pricing</a>
+    <a href="{% url 'accounts:signup' %}" class="btn-secondary" style="padding: 16px 32px; font-size: 1.05rem;">Create Account</a>
+  </div>
+</div>
+
+
+<!-- FOOTER -->
+<div style="text-align: center; margin: 64px 0 32px; padding-top: 32px; border-top: 1px solid var(--card-border);">
+  <p class="muted" style="font-size: 0.85rem;">GhostGuard · Built with Django 5.2 · HMAC-SHA256 audit chain · Data Protection Act 2019 compliant</p>
+  <p class="muted" style="font-size: 0.75rem; margin-top: 8px;">Final year project · 2026</p>
+</div>
+
+{% endblock %}

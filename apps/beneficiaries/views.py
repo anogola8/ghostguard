@@ -12,7 +12,7 @@ from .models import Beneficiary, normalize_phone
 from .forms import BeneficiaryForm
 from apps.audit.services import append
 from apps.audit.models import EventType
-from apps.detection.engine import detect_duplicates
+from apps.detection.engine import detect_duplicates, detect_influence_risk, detect_image_duplicate
 from apps.programs.models import Payout
 
 
@@ -30,6 +30,22 @@ class RegisterBeneficiaryView(LoginRequiredMixin, CreateView):
             new_id_hash=form.instance.id_reference_hash,
             program_id=form.cleaned_data["program"].id,
         )
+        # Add image duplicate check
+        if form.instance.photo_hash:
+            image_flags = detect_image_duplicate(form.instance.photo_hash, form.cleaned_data["program"].id)
+            flags.extend(image_flags)
+        
+        # Add influence risk checks
+        influence_flags = detect_influence_risk(
+            new_name=form.cleaned_data["full_name"],
+            new_phone=form.cleaned_data["phone"],
+            new_id_hash=form.instance.id_reference_hash,
+            program_id=form.cleaned_data["program"].id,
+            registered_by_id=self.request.user.id,
+            device_id=form.cleaned_data.get("device_id"),
+        )
+        flags.extend(influence_flags)
+        
         if flags:
             form.instance.detection_flags = flags
             if any(f["layer"] == "EXACT" for f in flags):

@@ -111,3 +111,71 @@ def logout_everywhere(request):
     logout(request)
     messages.success(request, "All active sessions have been terminated.")
     return redirect("accounts:login")
+
+
+from django.contrib.auth import views as auth_views
+from django.urls import reverse_lazy
+
+class PasswordResetView(auth_views.PasswordResetView):
+    """Step 1: User enters email -> system sends reset link."""
+    template_name = "accounts/password_reset.html"
+    email_template_name = "accounts/password_reset_email.txt"
+    subject_template_name = "accounts/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        # Audit the reset request
+        email = form.cleaned_data.get("email", "")
+        from apps.audit.services import append
+        from apps.audit.models import EventType
+        append(
+            EventType.USER_ROLE_CHANGED,
+            {"action": "PASSWORD_RESET_REQUESTED", "email": email},
+            actor_username="SYSTEM",
+        )
+        return super().form_valid(form)
+
+
+class PasswordResetDoneView(auth_views.PasswordResetDoneView):
+    """Step 2: Shows 'check your email' confirmation."""
+    template_name = "accounts/password_reset_done.html"
+
+
+class PasswordResetConfirmView(auth_views.PasswordResetConfirmView):
+    """Step 3: User clicks link -> sets new password."""
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        from apps.audit.services import append
+        from apps.audit.models import EventType
+        user = form.user
+        append(
+            EventType.USER_ROLE_CHANGED,
+            {"action": "PASSWORD_RESET_COMPLETED", "username": user.username},
+            actor_username=user.username,
+        )
+        return response
+
+
+class PasswordResetCompleteView(auth_views.PasswordResetCompleteView):
+    """Step 4: Success page."""
+    template_name = "accounts/password_reset_complete.html"
+
+
+class PasswordChangeView(auth_views.PasswordChangeView):
+    """For logged-in users to change their password."""
+    template_name = "accounts/password_change.html"
+    success_url = reverse_lazy("dashboard:index")
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        from apps.audit.services import append
+        from apps.audit.models import EventType
+        append(
+            EventType.USER_ROLE_CHANGED,
+            {"action": "PASSWORD_CHANGED", "username": self.request.user.username},
+            actor_username=self.request.user.username,
+        )
+        return response

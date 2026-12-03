@@ -62,3 +62,8 @@ def donor_api_audit(request, api_key):
         "total_entries": result.entries_checked,
         "recent_entries": data
     })
+
+
+class ProductShowcaseView(TemplateView):
+    """The public marketing landing page for GhostGuard."""
+    template_name = "billing/product_showcase.html"

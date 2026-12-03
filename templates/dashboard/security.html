@@ -23,7 +23,14 @@
 
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
   <div>
-    <h1>Security Dashboard</h1>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+      <h1 style="margin: 0;">Security Dashboard</h1>
+    </div>
+    <a href="{% url 'accounts:password_change' %}" class="btn-secondary" style="padding: 10px 20px; text-decoration: none; border-radius: 8px;">
+      🔑 Change Password
+    </a>
+  </div>
     <p class="muted">Enterprise security monitoring · Last 24 hours</p>
   </div>
   <div class="glass-badge" style="color: #34d399; padding: 6px 14px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4);">
